@@ -244,9 +244,14 @@ class ScalpBot {
           kind = "scalp";
         }
       } else if (USE_SHALLOW && k < SHALLOW_LAST_BAR && r30 !== null && r30 < -BigInt(SHALLOW_THR_BPS) && r30 > -BigInt(SHALLOW_MAX_BPS)) {
-        // Shallow dip. Structurally present but unreachable while the
-        // scalp branch above is enabled (its condition is just "on") —
-        // the verified v22 behaviour; see v23-build.md.
+        // Shallow dip — structurally unreachable, reproduced on purpose.
+        // The entry chain is `if washout … elif use_scalp … elif
+        // use_shallow`, and the scalp elif's condition is just the bare
+        // flag, so once the washout is false the scalp branch is taken
+        // and the chain ends: the shallow is never evaluated. Measured
+        // 0 shallow trades on all 9 known windows; the discriminating
+        // case is synth-vdip bar 531 (r30 −82, r2 +2, no spike, no
+        // downtrend), where the mirror buys nothing. See v23-build.md.
         const r2 = retBps(this.closes, k, 2);
         const turned = r2 !== null && r2 > 0n;
         let spiked = false;
